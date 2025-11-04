@@ -42,9 +42,9 @@ var flavor = {
 
 var mission = {
 	distance: 0,
-	enemySheilds: 0,
+	enemyShields: 0,
 	explorationDistance: 0,
-	scienceReamining: 0,
+	scienceRemaining: 0,
 	missionLevel: 1,
 	missionType: 1,
 	missionTimer: 4
@@ -166,36 +166,49 @@ function testClick(number){ //test function please ignore
 };
 
 function writeLog() { //Outputs the current text log to the screen
-	var fullLog = "";
-	for (i = 0;i <= 9;i++) {
-		if(i == 0){
-			fullLog += "<strong><b>";
+	try {
+		var fullLog = "";
+		for (let i = 0;i <= 9;i++) {
+			if(i == 0){
+				fullLog += "<strong><b>";
+			}
+			if(i == 1) {
+				fullLog += "</strong></b>";
+			}
+			fullLog += log[i];
+			if (log[i] != "") {fullLog += "<p>";}
 		}
-		if(i == 1) {
-			fullLog += "</strong></b>";
-		}
-		fullLog += log[i];
-		if (log[i] != "") {fullLog += "<p>";}
+		document.getElementById("log").innerHTML = fullLog;
+	} catch(error) {
+		console.error("Error in writeLog:", error);
 	}
-	document.getElementById("log").innerHTML = fullLog;
 }
 
 function toLog(newLog) { //adds a new log entry and moves all older log entries down
-	for(i = 9;i >= 1;i--){
-		log[i] = log [i-1];
+	try {
+		for(let i = 9;i >= 1;i--){
+			log[i] = log [i-1];
+		}
+		log[0] = newLog;
+		writeLog();
+	} catch(error) {
+		console.error("Error in toLog:", error);
 	}
-	log[0] = newLog;
-	writeLog();
 }
 
 function combatLog(newLog, number) { //writes the log to either the player (0) or enemey (1) combat log
-	if(number == 0) {
-		document.getElementById("playerLog").innerHTML = newLog;
-		document.getElementById("playerLog").className = "combatBar visible";
-	}
-	if(number == 1) {
-		document.getElementById("enemyLog").innerHTML = newLog;
-		document.getElementById("enemyLog").className = "combatBar visible";
+	try {
+		if(number == 0) {
+			document.getElementById("playerLog").innerHTML = newLog;
+			document.getElementById("playerLog").className = "combatBar visible";
+		}
+		if(number == 1) {
+			document.getElementById("enemyLog").innerHTML = newLog;
+			document.getElementById("enemyLog").className = "combatBar visible";
+		}
+	} catch(error) {
+		console.error("Error in combatLog:", error);
+		toLog("ERROR: combatLog - " + error.message);
 	}
 }
 
@@ -208,20 +221,20 @@ function loadClick() { //Menubar load button
 }
 
 function resetClick() { //Menubar reset button
-	for(i= 0;i<resources.length;i++){
+	for(let i= 0;i<resources.length;i++){
 		resources[i] = 0;
 	}
-	farms = 0;
-	farmcost = 10;
+	//farms = 0; // TODO: undefined variable
+	//farmcost = 10; // TODO: undefined variable
 	log = ["","","","","","","","","",""];
-	currentLog = 0;
+	//currentLog = 0; // TODO: undefined variable
 	gameState = 4;
 	toLog("Reset");
 }
 
 function returnBar(current, max) { //returns an ascii visualization between two numbers [||||----]
 	var output = "[";
-	for(i = 0;i < max;i++) {
+	for(let i = 0;i < max;i++) {
 		if(i < current) {
 			output += "||";
 		} else {
@@ -289,37 +302,42 @@ function helpClick() { //Navbar help button
 }
 
 function navSelect(number) { //changes background color of selected navigation panel button
-	currentMenu = number;
-	
-	document.getElementById("shipButton").style.backgroundColor = "";
-	document.getElementById("crewButton").style.backgroundColor = "";
-	document.getElementById("missionButton").style.backgroundColor = "";
-	document.getElementById("scienceButton").style.backgroundColor = "";
-	document.getElementById("cargoButton").style.backgroundColor = "";
-	document.getElementById("helpButton").style.backgroundColor = "";
+	try {
+		currentMenu = number;
 
-	
-	switch (number) {
-		case 0:
-			document.getElementById("shipButton").style.backgroundColor = "#C0FFFF";
-			break;
-		case 1:
-			document.getElementById("crewButton").style.backgroundColor = "#FFC0FF";
-			break;
-		case 2:
-			document.getElementById("missionButton").style.backgroundColor = "#FFFFC0";
-			break;
-		case 3:
-			document.getElementById("scienceButton").style.backgroundColor = "#C0FFC0";
-			break;
-		case 4:
-			document.getElementById("cargoButton").style.backgroundColor = "#C0C0FF";
-			break;
-		case 5:
-			document.getElementById("helpButton").style.backgroundColor = "#C0C0C0";
-			break;
-		default:
-			toLog("navSelect broke or DevMenu");
+		document.getElementById("shipButton").style.backgroundColor = "";
+		document.getElementById("crewButton").style.backgroundColor = "";
+		document.getElementById("missionButton").style.backgroundColor = "";
+		document.getElementById("scienceButton").style.backgroundColor = "";
+		document.getElementById("cargoButton").style.backgroundColor = "";
+		document.getElementById("helpButton").style.backgroundColor = "";
+
+
+		switch (number) {
+			case 0:
+				document.getElementById("shipButton").style.backgroundColor = "#C0FFFF";
+				break;
+			case 1:
+				document.getElementById("crewButton").style.backgroundColor = "#FFC0FF";
+				break;
+			case 2:
+				document.getElementById("missionButton").style.backgroundColor = "#FFFFC0";
+				break;
+			case 3:
+				document.getElementById("scienceButton").style.backgroundColor = "#C0FFC0";
+				break;
+			case 4:
+				document.getElementById("cargoButton").style.backgroundColor = "#C0C0FF";
+				break;
+			case 5:
+				document.getElementById("helpButton").style.backgroundColor = "#C0C0C0";
+				break;
+			default:
+				toLog("navSelect broke or DevMenu");
+		}
+	} catch(error) {
+		console.error("Error in navSelect:", error);
+		toLog("ERROR: navSelect - " + error.message);
 	}
 }
 
@@ -359,149 +377,175 @@ function devClick() { //dev menu for testing
 }
 
 function addCrew(number) { //adds a crewmember, currently sends random crew toLog
-	
-	var returnString = "";
-		
-	switch(number) {
-		case 0:
-			returnString += "Pilot " 
-			break;
-		case 1:
-			returnString += "Science " 
-			break;
-		case 2:
-			returnString += "Security " 
-			break;
-		case 3:
-			returnString += "Navigator " 
-			break;
-		case 4:
-			returnString += "Engineer " 
-			break;
-		default:
-			returnString += "NOT FOUND";
+	try {
+		var returnString = "";
+
+		switch(number) {
+			case 0:
+				returnString += "Pilot "
+				break;
+			case 1:
+				returnString += "Science "
+				break;
+			case 2:
+				returnString += "Security "
+				break;
+			case 3:
+				returnString += "Navigator "
+				break;
+			case 4:
+				returnString += "Engineer "
+				break;
+			default:
+				returnString += "NOT FOUND";
+		}
+
+		returnString += flavor.ranks[Math.floor(Math.random()*flavor.ranks.length)] + " ";
+		returnString += flavor.crewNames[Math.floor(Math.random()*flavor.crewNames.length)];
+		toLog(returnString);
+	} catch(error) {
+		console.error("Error in addCrew:", error);
+		toLog("ERROR: addCrew - " + error.message);
 	}
-	
-	returnString += flavor.ranks[Math.floor(Math.random()*flavor.ranks.length)] + " ";
-	returnString += flavor.crewNames[Math.floor(Math.random()*flavor.crewNames.length)];
-	toLog(returnString);
 }
 
 function systemSelect(choice, quiet) { //determines which system is boosted, second variable should be 1 if you don't want it sent to log
-	var logger = "";
-	
-	//sets the systems to the CSS
-	if(currentMenu == 0) {
-		document.getElementById("selectWeapons").className = "shipSystem";
-		document.getElementById("selectShields").className = "shipSystem";
-		document.getElementById("selectEngines").className = "shipSystem";
-		document.getElementById("selectSensors").className = "shipSystem";
-	};
-	
-	if(choice == 0) {
-		document.getElementById("selectWeapons").className = "selectedSystem";
-		playerShip.systemBoost = [playerShip.boostBonus,0,0,0];
-		playerShip.currentBoost = 0;
-		logger = "More power to the Weapons!";
-	} else if (choice == 1) {
-		document.getElementById("selectShields").className = "selectedSystem";
-		playerShip.systemBoost = [0,playerShip.boostBonus,0,0];
-		playerShip.currentBoost = 1;
-		logger = "Divert power to the Shields! Hurry!";
-	} else if (choice == 2) {
-		document.getElementById("selectEngines").className = "selectedSystem";
-		playerShip.systemBoost = [0,0,playerShip.boostBonus,0];
-		playerShip.currentBoost = 2;
-		logger = "All power to the Engines";
-	} else {
-		document.getElementById("selectSensors").className = "selectedSystem";
-		playerShip.systemBoost = [0,0,0,playerShip.boostBonus];
-		playerShip.currentBoost = 3;
-		logger = "Sensors boosted";
-	};
-	if (quiet != 1) {
-		toLog(logger);
-	}
-		
+	try {
+		var logger = "";
 
+		//sets the systems to the CSS
+		if(currentMenu == 0) {
+			document.getElementById("selectWeapons").className = "shipSystem";
+			document.getElementById("selectShields").className = "shipSystem";
+			document.getElementById("selectEngines").className = "shipSystem";
+			document.getElementById("selectSensors").className = "shipSystem";
+		};
+
+		if(choice == 0) {
+			document.getElementById("selectWeapons").className = "selectedSystem";
+			playerShip.systemBoost = [playerShip.boostBonus,0,0,0];
+			playerShip.currentBoost = 0;
+			logger = "More power to the Weapons!";
+		} else if (choice == 1) {
+			document.getElementById("selectShields").className = "selectedSystem";
+			playerShip.systemBoost = [0,playerShip.boostBonus,0,0];
+			playerShip.currentBoost = 1;
+			logger = "Divert power to the Shields! Hurry!";
+		} else if (choice == 2) {
+			document.getElementById("selectEngines").className = "selectedSystem";
+			playerShip.systemBoost = [0,0,playerShip.boostBonus,0];
+			playerShip.currentBoost = 2;
+			logger = "All power to the Engines";
+		} else {
+			document.getElementById("selectSensors").className = "selectedSystem";
+			playerShip.systemBoost = [0,0,0,playerShip.boostBonus];
+			playerShip.currentBoost = 3;
+			logger = "Sensors boosted";
+		};
+		if (quiet != 1) {
+			toLog(logger);
+		}
+	} catch(error) {
+		console.error("Error in systemSelect:", error);
+		toLog("ERROR: systemSelect - " + error.message);
+	}
 }
 
 function statUpdate() { //recalculates the live stats of the ship
-	playerShip.weapons = 0 + playerShip.systemBoost[0]; //TODO CREW BONUS
-	playerShip.shields = 0 + playerShip.systemBoost[1];
-	playerShip.engines = 0 + playerShip.systemBoost[2];
-	playerShip.sensors = 0 + playerShip.systemBoost[3];
-	
-	document.getElementById("money").innerHTML = resources[0];
-	document.getElementById("science").innerHTML = resources[1];
-	document.getElementById("playerShields").innerHTML = "Shields: (" + playerShip.currentShields + "/" + playerShip.maxCurrentShields + ")";
-	
-	if(playerShip.currentShields < playerShip.maxCurrentShields) {
-		playerShip.currentShields += playerShip.shields+ 1;
-		if(playerShip.currentShields > playerShip.maxCurrentShields) {
-			playerShip.currentShields = playerShip.maxCurrentShields;
+	try {
+		playerShip.weapons = 0 + playerShip.systemBoost[0]; //TODO CREW BONUS
+		playerShip.shields = 0 + playerShip.systemBoost[1];
+		playerShip.engines = 0 + playerShip.systemBoost[2];
+		playerShip.sensors = 0 + playerShip.systemBoost[3];
+
+		document.getElementById("money").innerHTML = resources[0];
+		document.getElementById("science").innerHTML = resources[1];
+		document.getElementById("playerShields").innerHTML = "Shields: (" + playerShip.currentShields + "/" + playerShip.maxCurrentShields + ")";
+
+		if(playerShip.currentShields < playerShip.maxCurrentShields) {
+			playerShip.currentShields += playerShip.shields+ 1;
+			if(playerShip.currentShields > playerShip.maxCurrentShields) {
+				playerShip.currentShields = playerShip.maxCurrentShields;
+			}
 		}
-	}
-	if(playerShip.currentShields > playerShip.maxCurrentShields) {
-		playerShip.currentShields -= 2;
-	}
-	
-	playerShip.weaponStrength = Math.pow(playerShip.weapons + 1, 3);
-	playerShip.weaponDelay = Math.round(Math.pow(.9,playerShip.weapons + 1)*5);
-	playerShip.maxCurrentShields = Math.pow((playerShip.shields + 1) * 10, 2);
-	playerShip.topSpeed = Math.round(Math.pow((playerShip.engines + 1) * 3,3));
-	playerShip.sensorStrength = Math.pow((playerShip.sensors + 1), 3);
-	
-	document.getElementById("playerLog").className = "combatBar hidden shiftup";
-	document.getElementById("enemyLog").className = "combatBar hidden shiftup";
-	
-	if(currentMenu == 0) {
-		document.getElementById("barWeapons").innerHTML = returnBar(playerShip.weapons, playerShip.maxWeapons);
-		document.getElementById("barShields").innerHTML = returnBar(playerShip.shields, playerShip.maxShields);
-		document.getElementById("barEngines").innerHTML = returnBar(playerShip.engines, playerShip.maxEngines);
-		document.getElementById("barSensors").innerHTML = returnBar(playerShip.sensors, playerShip.maxSensors);
-		document.getElementById("statsWeaponPower").innerHTML = playerShip.weaponStrength;
-		document.getElementById("statsWeaponDelay").innerHTML = playerShip.weaponDelay;
-		document.getElementById("statsCurrentShield").innerHTML = playerShip.currentShields;
-		document.getElementById("statsMaxShield").innerHTML = playerShip.maxCurrentShields;
-		document.getElementById("statsSpeed").innerHTML = playerShip.topSpeed;
-		document.getElementById("statsSensors").innerHTML = playerShip.sensorStrength;
-		
+		if(playerShip.currentShields > playerShip.maxCurrentShields) {
+			playerShip.currentShields -= 2;
+		}
+
+		playerShip.weaponStrength = Math.pow(playerShip.weapons + 1, 3);
+		playerShip.weaponDelay = Math.round(Math.pow(.9,playerShip.weapons + 1)*5);
+		playerShip.maxCurrentShields = Math.pow((playerShip.shields + 1) * 10, 2);
+		playerShip.topSpeed = Math.round(Math.pow((playerShip.engines + 1) * 3,3));
+		playerShip.sensorStrength = Math.pow((playerShip.sensors + 1), 3);
+
+		document.getElementById("playerLog").className = "combatBar hidden shiftup";
+		document.getElementById("enemyLog").className = "combatBar hidden shiftup";
+
+		if(currentMenu == 0) {
+			document.getElementById("barWeapons").innerHTML = returnBar(playerShip.weapons, playerShip.maxWeapons);
+			document.getElementById("barShields").innerHTML = returnBar(playerShip.shields, playerShip.maxShields);
+			document.getElementById("barEngines").innerHTML = returnBar(playerShip.engines, playerShip.maxEngines);
+			document.getElementById("barSensors").innerHTML = returnBar(playerShip.sensors, playerShip.maxSensors);
+			document.getElementById("statsWeaponPower").innerHTML = playerShip.weaponStrength;
+			document.getElementById("statsWeaponDelay").innerHTML = playerShip.weaponDelay;
+			document.getElementById("statsCurrentShield").innerHTML = playerShip.currentShields;
+			document.getElementById("statsMaxShield").innerHTML = playerShip.maxCurrentShields;
+			document.getElementById("statsSpeed").innerHTML = playerShip.topSpeed;
+			document.getElementById("statsSensors").innerHTML = playerShip.sensorStrength;
+
+		}
+	} catch(error) {
+		console.error("Error in statUpdate:", error);
+		toLog("ERROR: statUpdate - " + error.message);
 	}
 }
 
 function drawEnemy(number) { //draws the enemyShips[number] ASCII @ enemyShip ID
-	output = "<pre id=\"shipPic\">";
-	if(flavor.enemyShips[number] != undefined){
-		output += flavor.enemyShips[number];
-	} else {
-		output += flavor.enemyShips[0];
+	try {
+		var output = "<pre id=\"shipPic\">";
+		if(flavor.enemyShips[number] != undefined){
+			output += flavor.enemyShips[number];
+		} else {
+			output += flavor.enemyShips[0];
+		}
+			output += "</pre>";
+		document.getElementById("enemyShip").innerHTML = output;
+	} catch(error) {
+		console.error("Error in drawEnemy:", error);
+		toLog("ERROR: drawEnemy - " + error.message);
 	}
-		output += "</pre>";
-	document.getElementById("enemyShip").innerHTML = output;
 }
 
 function drawPlayer(number) { //draws the playerShips[number] ASCII @ playerShip ID
-	output = "<pre id=\"shipPic\">";
-	if(flavor.playerShips[number] != undefined){
-		output += flavor.playerShips[number];
-	} else {
-		output += flavor.playerShips[0];
+	try {
+		var output = "<pre id=\"shipPic\">";
+		if(flavor.playerShips[number] != undefined){
+			output += flavor.playerShips[number];
+		} else {
+			output += flavor.playerShips[0];
+		}
+			output += "</pre>";
+		document.getElementById("playerShip").innerHTML = output;
+	} catch(error) {
+		console.error("Error in drawPlayer:", error);
+		toLog("ERROR: drawPlayer - " + error.message);
 	}
-		output += "</pre>";
-	document.getElementById("playerShip").innerHTML = output;
 }
 
 function loadEnemy(){
-	drawEnemy(mission.missionLevel + 1);
-	enemyShip.weaponStrength = mission.missionLevel * 3;
-	enemyShip.currentShields = mission.missionLevel * 20;
-	enemyShip.maxShields = enemyShip.currentShields;
-	enemyShip.weaponDelay = 10 - mission.missionLevel;
-	
-	enemyShip.weaponTimer = enemyShip.weaponDelay;
-	playerShip.weaponTimer = playerShip.weaponDelay;
-	
+	try {
+		drawEnemy(mission.missionLevel + 1);
+		enemyShip.weaponStrength = mission.missionLevel * 3;
+		enemyShip.currentShields = mission.missionLevel * 20;
+		enemyShip.maxShields = enemyShip.currentShields;
+		enemyShip.weaponDelay = 10 - mission.missionLevel;
+
+		enemyShip.weaponTimer = enemyShip.weaponDelay;
+		playerShip.weaponTimer = playerShip.weaponDelay;
+	} catch(error) {
+		console.error("Error in loadEnemy:", error);
+		toLog("ERROR: loadEnemy - " + error.message);
+	}
 }
 
 function missionReward(){
@@ -511,74 +555,84 @@ function missionReward(){
 }
 
 function missionControl() { //determines current action taken for the current mission
-	if (gameState == 0 ) { //Travel
-		drawEnemy(0);
-		mission.distance = mission.distance - playerShip.topSpeed;
-		
-		if(mission.distance < 0) {
-			mission.distance = 0;
+	try {
+		if (gameState == 0 ) { //Travel
+			drawEnemy(0);
+			mission.distance = mission.distance - playerShip.topSpeed;
+
+			if(mission.distance < 0) {
+				mission.distance = 0;
+			}
+			if(mission.distance == 0) {
+				gameState = mission.missionType;
+				if(mission.missionType == 1) {
+					loadEnemy();
+				}
+			}
+			document.getElementById("missionDistance").innerHTML = mission.distance;
+		} else if (gameState == 1 ) { //combat
+			document.getElementById("enemyShields").innerHTML = "Shields: (" + enemyShip.currentShields + "/" + enemyShip.maxShields + ")";
+			document.getElementById("playerShields").innerHTML = "Shields: (" + playerShip.currentShields + "/" + playerShip.maxCurrentShields + ")";
+			enemyShip.weaponTimer -= 1;
+			playerShip.weaponTimer -= 1;
+
+			if (playerShip.weaponTimer <= 0) {
+				enemyShip.currentShields -= playerShip.weaponStrength;
+				combatLog("You deal " + playerShip.weaponStrength + " damage",0);
+				playerShip.weaponTimer = playerShip.weaponDelay;
+			}
+
+			if (enemyShip.currentShields <= 0) {
+				enemyShip.currentShields = 0;
+				document.getElementById("enemyShields").innerHTML = "Shields: (" + 0 + "/" + enemyShip.maxShields + ")";
+				drawEnemy(1);
+				toLog("Enemy Defeated");
+				missionReward();
+				gameState = 4;
+			} else if (enemyShip.weaponTimer <= 0) {
+				playerShip.currentShields -= enemyShip.weaponStrength;
+				combatLog("Enemy hits you for " + enemyShip.weaponStrength + " damage", 1);
+				enemyShip.weaponTimer = enemyShip.weaponDelay;
+			}
+
+
+		} else if (gameState == 2 ) { //exploration
+
+		} else if (gameState == 3 ) { //science
+
 		}
-		if(mission.distance == 0) {
-			gameState = mission.missionType;
-			if(mission.missionType == 1) {
-				loadEnemy();
+
+		if (gameState == 4 ) { //results decides next mission and resets travel timer
+			mission.missionTimer--;
+
+			if(mission.missionTimer <= 0) {
+				toLog("Traveling to next mission");
+				mission.distance = 100 + Math.floor((Math.round(((Math.random() * 4) + 3)*10)/10) * (Math.pow(mission.missionLevel * 5, 2)));
+				gameState = 0;
+				mission.missionTimer = 4;
 			}
 		}
-		document.getElementById("missionDistance").innerHTML = mission.distance;
-	} else if (gameState == 1 ) { //combat
-		document.getElementById("enemyShields").innerHTML = "Shields: (" + enemyShip.currentShields + "/" + enemyShip.maxShields + ")";
-		document.getElementById("playerShields").innerHTML = "Shields: (" + playerShip.currentShields + "/" + playerShip.maxCurrentShields + ")";
-		enemyShip.weaponTimer -= 1;
-		playerShip.weaponTimer -= 1;
-		
-		if (playerShip.weaponTimer <= 0) {
-			enemyShip.currentShields -= playerShip.weaponStrength;
-			combatLog("You deal " + playerShip.weaponStrength + " damage",0);
-			playerShip.weaponTimer = playerShip.weaponDelay;
-		}
-		
-		if (enemyShip.currentShields <= 0) {
-			enemyShip.currentshields = 0;
-			document.getElementById("enemyShields").innerHTML = "Shields: (" + 0 + "/" + enemyShip.maxShields + ")";
-			drawEnemy(1);
-			toLog("Enemy Defeated");
-			missionReward();
-			gameState = 4;
-		} else if (enemyShip.weaponTimer <= 0) {
-			playerShip.currentShields -= enemyShip.weaponStrength;
-			combatLog("Enemy hits you for " + enemyShip.weaponStrength + " damage", 1);
-			enemyShip.weaponTimer = enemyShip.weaponDelay;
-		}
-		
-		
-	} else if (gameState == 2 ) { //exploration
-		
-	} else if (gameState == 3 ) { //science  
-		
-	} 
-	
-	if (gameState == 4 ) { //results decides next mission and resets travel timer
-		mission.missionTimer--;
-		
-		if(mission.missionTimer <= 0) {
-			toLog("Traveling to next mission");
-			mission.distance = 100 + Math.floor((Math.round(((Math.random() * 4) + 3)*10)/10) * (Math.pow(mission.missionLevel * 5, 2)));  
-			gameState = 0;
-			mission.missionTimer = 4;
-		}
+	} catch(error) {
+		console.error("Error in missionControl:", error);
+		toLog("ERROR: missionControl - " + error.message);
 	}
 }
 
 function addRoom(number, addflag) { //number = room index: addflag 0=delete room 1= addroom
-	toLog("Constructed a " + rooms[number][27]);
-	if(addflag == 1){
-		for(i=0;i<27;i++){
-			playerShip.roomBonuses[i] += rooms[number][i];
+	try {
+		toLog("Constructed a " + rooms[number][27]);
+		if(addflag == 1){
+			for(let i=0;i<27;i++){
+				playerShip.roomBonuses[i] += rooms[number][i];
+			}
+		} else if (addflag == 0){
+			for(let i=0;i<27;i++){
+				playerShip.roomBonuses[i] -= rooms[number][i];
+			}
 		}
-	} else if (addflag == 0){
-		for(i=0;i<27;i++){
-			playerShip.roomBonuses[i] -= rooms[number][i];
-		}
+	} catch(error) {
+		console.error("Error in addRoom:", error);
+		toLog("ERROR: addRoom - " + error.message);
 	}
 }
 
